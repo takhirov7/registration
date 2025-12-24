@@ -1,0 +1,71 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once 'congig.php';
+
+
+if (isset($_POST['register'])){
+    $name=$_POST['name'];
+    $email=$_POST['email'];
+    $password=password_hash($_POST['password'], PASSWORD_DEFAULT);
+    
+
+    $checkEmail=$conn->query("SELECT email FROM users WHERE email = '$email'");
+    if($checkEmail->num_rows>0){
+        $_SESSION['register_error']='Email is already registered!';
+        $_SESSION['active_form']='register';
+             header("Location: register.php");
+        exit();
+        
+    }else{
+          unset($_SESSION['register_error']);
+        unset($_SESSION['active_form']);
+        $conn->query("INSERT INTO users (name,email,password) VALUES ('$name','$email','$password')");
+        header("Location: main.php");
+        exit();
+    }
+}
+
+
+if (isset($_POST['login'])){
+    $email=$_POST['email'];
+    $password=$_POST['password'];
+
+
+$result = $conn->query("SELECT * FROM users WHERE email='$email'");
+
+if ($result->num_rows > 0) {
+    $user = $result->fetch_assoc();
+
+    if (password_verify($password, $user['password'])) {
+
+        unset($_SESSION['login_error'], $_SESSION['active_form']);
+
+        $_SESSION['name'] = $user['name'];
+        $_SESSION['email'] = $user['email'];
+        $_SESSION['user_id'] = $user['id'];
+
+        // 🔑 EMAIL BO‘YICHA YO‘NALTIRISH
+
+       
+            header("Location: main.php");
+     
+        exit();
+    }
+}
+
+
+        $_SESSION['login_error']='Incorrect email or password!';
+            $_SESSION['active_form']='login';
+    header("Location: index.php");
+    exit();
+    
+
+}
+
+
+
+
+?>

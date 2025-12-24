@@ -1,0 +1,14 @@
+<?php
+// logout.php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+if (isset($_SESSION['user_id'])) {
+    session_unset();
+    session_destroy();
+    setcookie("remember_user", "", time() - 3600, "/");
+}
+
+header("Location: main.php");
+exit();
